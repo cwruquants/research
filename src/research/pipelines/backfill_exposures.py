@@ -25,7 +25,10 @@ exposure_runs and keyword_matches):
         --source <EARNINGS_CALLS>/2017.zip --years 2015 2017 --workers 10
     uv run research backfill --from-db --sets risk_2026_11 activeness_2026_11 --workers 10
 
-The keyword sets and their matching options come from config/keyword_sets.toml.
+The keyword sets and their matching options come from config/keyword_sets.toml. A set
+with `inflect = true` is matched against data/word_sets/generated/<set>.csv, which is
+rebuilt here first if its base list or options changed (even on a dry run); a set already in
+keyword_sets whose words would change stops the run (see research.matching.inflections).
 
 Start with --dry-run to see how many documents were found without writing anything.
 """
@@ -50,6 +53,7 @@ from research.db.exposures import keyword_set_sizes, missing_runs, register_keyw
 from research.db.provenance import start_run, word_list
 from research.db.transcript_files import latest_transcript_names, latest_xml
 from research.matching.direct import MatchingAgent
+from research.matching.inflections import ensure_generated
 from research.transcripts._nltk import ensure_nltk_data
 from research.transcripts.parse import load_document
 from research.transcripts.sources import index_sources, open_transcript, resolve_location
@@ -167,6 +171,7 @@ def _load_missing(
         sets = {name: sets[name] for name in names}
     db_sizes = keyword_set_sizes(conn, list(sets))
     for name, ks in sets.items():
+        ensure_generated(ks, registered=name in db_sizes)
         local_count = len(MatchingAgent(**ks.matching_options()).keywords_list)
         if name not in db_sizes:
             if not names:
@@ -192,6 +197,7 @@ def run_settings(names: Optional[List[str]], from_db: bool, sources, years) -> d
         "keyword_sets": {
             name: {
                 "list": word_list(sets[name].file),
+                "inflected_list": word_list(sets[name].generated_file),
                 "exclusions": word_list(sets[name].exclusions),
                 "normalize_phrases": sets[name].normalize_phrases,
                 "exclude_safe_harbor": sets[name].exclude_safe_harbor,
