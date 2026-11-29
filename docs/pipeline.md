@@ -149,7 +149,10 @@ zips stay the record of truth; the table can be rebuilt from them.
   flag: it only ever writes the runs that are missing.
 - A new keyword set: add it to `config/keyword_sets.toml`, then `research backfill --sets
   <name>`, which registers its `keyword_sets` row. Don't change the options of a set that
-  already has runs; add a new set.
+  already has runs; add a new set. A set with `inflect = true` matches
+  `data/word_sets/generated/<set>.csv`, its list plus plural and verb forms. Backfill
+  rebuilds that file when the base list, `never_add` or `unknown_words` changed, and stops
+  instead if the set already has runs; commit the rebuilt file.
 - Redoing the exposures (new code or word lists): add versioned sets, such as
   `risk_2026_11`, and run `research backfill --from-db --sets risk_2026_11 ...`. Backfill
   never replaces an existing run, so the old sets stay until they are dropped, which is a

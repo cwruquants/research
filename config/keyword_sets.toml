@@ -7,6 +7,11 @@
 #   normalize_phrases    also match multi-word keywords across stopwords and plurals
 #   exclusions           CSV of terms of art whose words never count ("risk management")
 #   exclude_safe_harbor  skip safe-harbor sentences and the two sentences either side
+#   inflect              also match each single word's plural and verb forms, from the list
+#                        data/word_sets/generated/<set>.csv (built and kept current by
+#                        research.matching.inflections; commit it, never edit it)
+#   never_add            forms `inflect` must not add (junk, or words a list dropped)
+#   unknown_words        words LemmInflect doesn't know: "noun", "verb", or "keep" (as written)
 
 [risk]
 file = "data/word_sets/Risk.csv"
@@ -30,3 +35,55 @@ exclude_safe_harbor = true
 file = "data/word_sets/activeness_v2.csv"
 exclusions = "data/word_sets/activeness_exclusions.csv"
 exclude_safe_harbor = true
+
+# The 2026-12 sets: the 2026_11 sets plus plural and verb forms of their single words
+# (inflect). The 2026_11 lists matched only the forms written in them, so "strategies" or
+# "hazards" never counted.
+[risk_2026_12]
+file = "data/word_sets/Risk_v2.csv"
+normalize_phrases = true
+exclusions = "data/word_sets/Risk_v2_exclusions.csv"
+exclude_safe_harbor = true
+inflect = true
+# "concerning" is mostly the preposition ("concerning the margin") and about 40% of
+# "concerned" is "as far as X is concerned"; the rest are junk forms
+never_add = [
+    "concerned", "concerning", "dilemmata", "dubieties", "inflations", "irregulars", "unpredictabilities",
+    "unreliabilities", "variabilities", "visibilities", "volatiles",
+]
+[risk_2026_12.unknown_words]
+downside = "noun"
+chanciness = "keep"
+changeability = "keep"
+changeableness = "keep"
+changeful = "keep"
+chariness = "keep"
+disquietude = "keep"
+dodgy = "keep"
+doubtfulness = "keep"
+fitfulness = "keep"
+fluctuant = "keep"
+headwinds = "keep"
+incertitude = "keep"
+parlous = "keep"
+perilousness = "keep"
+precariousness = "keep"
+tentativeness = "keep"
+unconfident = "keep"
+unsureness = "keep"
+
+[activeness_2026_12]
+file = "data/word_sets/activeness_v2.csv"
+exclusions = "data/word_sets/activeness_exclusions.csv"
+exclude_safe_harbor = true
+inflect = true
+# "insured" was dropped from activeness_v2 as a thing-noun; the rest are junk forms
+never_add = [
+    "insured", "controled", "controling", "coverings", "managements", "monitorings", "plannings",
+    "preventives", "protectives", "reactives", "reportings", "shiftings", "signalings",
+]
+[activeness_2026_12.unknown_words]
+rebalance = "verb"
+strategize = "verb"
+realignment = "noun"
+hedger = "noun"

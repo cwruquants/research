@@ -11,6 +11,7 @@ from word_forms.word_forms import get_word_forms
 
 from research.matching.cosine import CosineMatchingMixin
 from research.matching.results import ExposureResults, MatchInstance
+from research.matching.word_lists import read_keywords
 from research.transcripts.parse import load_document
 from research.transcripts.tokenize import document_to_sentence, document_to_word
 
@@ -94,16 +95,8 @@ class MatchingAgent(CosineMatchingMixin):
         if not os.path.exists(keywords_path):
             raise FileNotFoundError(f"Keywords file not found: {keywords_path}")
 
-        self.keywords_list = []
-
         try:
-            with open(keywords_path, "r", encoding="utf-8") as file:
-                csv_reader = csv.reader(file)
-                for row in csv_reader:
-                    for cell in row:
-                        keyword = cell.strip()
-                        if keyword:  # Only add non-empty keywords
-                            self.keywords_list.append(keyword)
+            self.keywords_list = read_keywords(keywords_path)
         except Exception as e:
             raise RuntimeError(f"Error reading keywords file: {e}")
 

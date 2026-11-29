@@ -35,6 +35,10 @@ Terms as this repo and the `research` database use them.
   plurals; **exclusions** are terms of art whose words never count ("risk management");
   the **safe-harbor** rule skips forward-looking-statement boilerplate and the two
   sentences either side.
+- **Inflected set.** A keyword set with `inflect = true`: each single word also matches its
+  plural and verb forms ("strategy" also matches "strategies"), from the list in
+  `data/word_sets/generated/<set>.csv` that `research.matching.inflections` builds with
+  LemmInflect. The base list stays as written; the generated list is committed, never edited.
 - **Cosine match.** A document word whose MiniLM embedding is close to a keyword's
   (threshold 0.7). Not stored in the database.
 - **Exposure run.** One (document, keyword set) result: `exposure_runs` holds the counts,

@@ -25,6 +25,7 @@ PACKAGES = (
     "transformers",
     "torch",
     "pysentiment2",
+    "lemminflect",
     "psycopg",
     "pandas",
     "numpy",
